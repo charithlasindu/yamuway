@@ -37,12 +37,17 @@ function apiKey() {
   return key;
 }
 
-/**
- * Logs only a short reason. Request URLs, headers and Google's error text are
- * never logged, because they can contain the key.
- */
-function unavailable(service: string, reason: string | number) {
-  console.error(`Google ${service} request failed: ${reason}`);
+/** Google's error text can quote the key, so strip it before logging. */
+function redact(text: string) {
+  const key = process.env.GOOGLE_MAPS_API_KEY;
+  const safe = key ? text.replaceAll(key, "[key]") : text;
+  return safe.replace(/AIza[\w-]+/g, "[key]");
+}
+
+/** Request URLs and headers are never logged, because they contain the key. */
+function unavailable(service: string, reason: string | number, detail?: string) {
+  const explanation = detail ? ` (${redact(detail)})` : "";
+  console.error(`Google ${service} request failed: ${reason}${explanation}`);
   return new PlacesError("unavailable");
 }
 
@@ -115,6 +120,7 @@ export async function autocompletePlaces(
 
 type GeocodeResult = {
   status: string;
+  error_message?: string;
   results: {
     place_id: string;
     types: string[];
@@ -134,7 +140,9 @@ export async function reverseGeocode(coords: LatLng): Promise<Place> {
 
   const data = await googleJson<GeocodeResult>("geocoding", url);
   if (data.status === "ZERO_RESULTS") throw new PlacesError("not_found");
-  if (data.status !== "OK") throw unavailable("geocoding", data.status);
+  if (data.status !== "OK") {
+    throw unavailable("geocoding", data.status, data.error_message);
+  }
 
   const components = data.results.flatMap((r) => r.address_components);
   const country = components.find((c) => c.types.includes("country"));
