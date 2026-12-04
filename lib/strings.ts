@@ -23,6 +23,25 @@ export const strings = {
     increase: "Increase",
     submit: "Plan my trip",
   },
+  places: {
+    searching: "Searching…",
+    noResults: "No places found. You can keep what you typed.",
+    searchError: "Suggestions are not available. You can keep typing.",
+  },
+  location: {
+    button: "Use my current location",
+    locating: "Finding you…",
+    denied:
+      "Location access is blocked. Allow it in your browser settings and try again, or type your start location.",
+    unavailable: "We couldn't find your location. Type your start location.",
+    timeout: "Finding your location took too long. Try again, or type it.",
+    unsupported:
+      "This browser can't share your location here. Type your start location.",
+    outsideSriLanka:
+      "You seem to be outside Sri Lanka. Type a start location in Sri Lanka.",
+    lookupFailed:
+      "We couldn't name your location. Try again, or type your start location.",
+  },
   summary: {
     heading: "Your trip details",
     note: "Route planning is not built yet. This is what you entered.",

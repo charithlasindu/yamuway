@@ -13,8 +13,8 @@ export default function TripSummary({ trip, onEdit }: Props) {
     .join(", ");
 
   const rows: [string, string | number][] = [
-    [form.startLabel, trip.startLocation],
-    [form.destinationLabel, trip.destination || summary.roundTrip],
+    [form.startLabel, trip.startLocation.name],
+    [form.destinationLabel, trip.destination.name || summary.roundTrip],
     [form.daysLabel, trip.days],
     [form.groupLabel, trip.groupSize],
     [form.transportLabel, strings.transport[trip.transport]],

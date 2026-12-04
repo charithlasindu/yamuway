@@ -3,17 +3,16 @@
 import { useRef, useState, type FormEvent } from "react";
 import { DAY_LIMITS, GROUP_SIZE_LIMITS } from "@/lib/config";
 import { strings } from "@/lib/strings";
-import type { Interest, TripRequest } from "@/lib/types";
+import type { Interest, Place, TripRequest } from "@/lib/types";
+import CurrentLocationButton from "./CurrentLocationButton";
 import NumberStepper from "./NumberStepper";
 import OptionGroup from "./OptionGroup";
+import PlaceInput from "./PlaceInput";
 
 type Props = {
   initialTrip: TripRequest;
   onSubmit: (trip: TripRequest) => void;
 };
-
-const inputClass =
-  "mt-2 min-h-12 w-full rounded-xl border border-line bg-white px-4 text-base aria-invalid:border-danger";
 
 export default function TripForm({ initialTrip, onSubmit }: Props) {
   const [trip, setTrip] = useState(initialTrip);
@@ -25,15 +24,27 @@ export default function TripForm({ initialTrip, onSubmit }: Props) {
     setTrip((current) => ({ ...current, [key]: value }));
   }
 
+  function setStart(place: Place) {
+    update("startLocation", place);
+    setStartMissing(false);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const startLocation = trip.startLocation.trim();
-    if (!startLocation) {
+    const startName = trip.startLocation.name.trim();
+    if (!startName) {
       setStartMissing(true);
       startRef.current?.focus();
       return;
     }
-    onSubmit({ ...trip, startLocation, destination: trip.destination.trim() });
+    onSubmit({
+      ...trip,
+      startLocation: { ...trip.startLocation, name: startName },
+      destination: {
+        ...trip.destination,
+        name: trip.destination.name.trim(),
+      },
+    });
   }
 
   return (
@@ -41,48 +52,27 @@ export default function TripForm({ initialTrip, onSubmit }: Props) {
       <h1 className="text-xl font-bold">{text.heading}</h1>
 
       <div>
-        <label htmlFor="start" className="font-semibold">
-          {text.startLabel}
-        </label>
-        <input
+        <PlaceInput
           ref={startRef}
           id="start"
-          type="text"
+          label={text.startLabel}
+          placeholder={text.startPlaceholder}
           required
           value={trip.startLocation}
-          placeholder={text.startPlaceholder}
-          aria-invalid={startMissing}
-          aria-describedby={startMissing ? "start-error" : undefined}
-          onChange={(event) => {
-            update("startLocation", event.target.value);
-            setStartMissing(false);
-          }}
-          className={inputClass}
+          error={startMissing ? text.startError : undefined}
+          onChange={setStart}
         />
-        {startMissing && (
-          <p id="start-error" role="alert" className="mt-1 text-sm text-danger">
-            {text.startError}
-          </p>
-        )}
+        <CurrentLocationButton value={trip.startLocation} onLocated={setStart} />
       </div>
 
-      <div>
-        <label htmlFor="destination" className="font-semibold">
-          {text.destinationLabel}
-        </label>
-        <input
-          id="destination"
-          type="text"
-          value={trip.destination}
-          placeholder={text.destinationPlaceholder}
-          aria-describedby="destination-hint"
-          onChange={(event) => update("destination", event.target.value)}
-          className={inputClass}
-        />
-        <p id="destination-hint" className="mt-1 text-sm text-muted">
-          {text.destinationHint}
-        </p>
-      </div>
+      <PlaceInput
+        id="destination"
+        label={text.destinationLabel}
+        placeholder={text.destinationPlaceholder}
+        hint={text.destinationHint}
+        value={trip.destination}
+        onChange={(destination) => update("destination", destination)}
+      />
 
       <div className="flex flex-wrap gap-x-10 gap-y-6">
         <NumberStepper
