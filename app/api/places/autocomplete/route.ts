@@ -1,5 +1,5 @@
 import { PLACE_SEARCH } from "@/lib/config";
-import { autocompletePlaces, PlacesError } from "@/lib/server/google";
+import { autocompletePlaces, PlacesError } from "@/lib/geo";
 import { errorResponse } from "@/lib/server/placesResponse";
 import type { AutocompleteResponse } from "@/lib/types";
 

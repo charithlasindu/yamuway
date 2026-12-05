@@ -35,7 +35,9 @@ The app returns a **day-by-day roadmap**:
 ## Tech stack
 - **Next.js (App Router) + TypeScript**
 - **Tailwind CSS** for styling, mobile-first (most users will be on phones)
-- **Google Maps Platform**: Maps JavaScript API (map), Places API (attractions, restaurants, hotels), Routes API (driving distance/time)
+- **Geoapify** (free plan, no credit card, 3,000 credits/day): Geocoding + reverse geocoding, Address Autocomplete, Places API (attractions, restaurants, hotels), Routing API (distance/time), map tiles. Show "Powered by Geoapify" and "© OpenStreetMap contributors" attribution on the page (required by the free plan).
+- **Leaflet** (react-leaflet) to show the map with Geoapify tiles
+- Wrap all map/geo calls in one module (`lib/geo.ts`) so we can switch provider (e.g. to Google Maps) later without touching the rest of the app
 - **Claude API** to turn the raw places + route data into a sensible day-by-day plan (JSON output)
 - **Supabase** for saved trips and login (added after MVP)
 - **Vercel** for hosting
@@ -43,16 +45,17 @@ The app returns a **day-by-day roadmap**:
 ## Planning rules (domain logic)
 - Max comfortable travel per day (guidance, adjustable in one config file):
   - bike: ~150 km, car/van: ~250 km, private bus: ~200 km, public bus: ~120 km
-- Driving in Sri Lanka is slow (hill country roads especially) – always use real route times from the Routes API, not straight-line distance.
-- **Public bus**: Google has little reliable bus data for Sri Lanka. Use road time × 1.5 as an estimate and clearly label it "approximate". Prefer stops near main towns / bus stands.
+- Driving in Sri Lanka is slow (hill country roads especially) – always use real route times from the Geoapify Routing API, not straight-line distance.
+- **Public bus**: map providers have little reliable bus data for Sri Lanka. Use road time × 1.5 as an estimate and clearly label it "approximate". Prefer stops near main towns / bus stands.
 - Each day: start ~7:00–8:00, end by ~18:00–19:00, include a lunch stop around 12:00–14:00 and a dinner stop.
 - Last stop of each day (except the final day) must be near the night's accommodation.
 - **Trains**: Sri Lanka Railways has no public API and schedules change often (e.g. the Northern line had cyclone closures and reduced-day schedules in 2026). Store train services in our own DB table (`train_services`: name, from, to, days of week, departure, arrival, classes, last_verified date). Show "last verified" on every train and a link to check the official railway site before booking.
 - **Prices** (van hire per day, room rates per tier, meal costs, ticket fares) live in a DB table `price_estimates` with region, tier and last_updated – always shown as estimates, never as exact prices.
-- Never invent places. Only use places returned by the Places API. Claude may only choose and order them.
+- Never invent places. Only use places returned by the Geoapify Places API. Claude may only choose and order them.
 
 ## Code rules
-- Keep API keys only in `.env.local`. Never commit `.env*` files. Never expose server keys to the browser – call Google Places/Routes and the Claude API from server routes (`app/api/...`).
+- Keep API keys only in `.env.local`. Never commit `.env*` files. Never expose server keys to the browser – call Geoapify and the Claude API from server routes (`app/api/...`). The key lives in `.env.local` as `GEOAPIFY_API_KEY`.
+- Keep Geoapify usage low: debounce autocomplete (~300 ms, min 3 characters), cache results where possible.
 - Small, focused components. Shared types in `lib/types.ts`.
 - Transport speed limits and other tunable numbers live in `lib/config.ts`.
 - UI text in English for now; keep strings easy to translate to Sinhala/Tamil later.
@@ -61,7 +64,7 @@ The app returns a **day-by-day roadmap**:
 ## Build order (MVP)
 1. Trip form page (start, destination, days, transport, interests, group size, budget) – UI only, with the Yamuway name and tagline in the header
 2. Get current location (browser geolocation) + place autocomplete
-3. Server route: fetch route + nearby attractions/restaurants/hotels from Google
+3. Server route: fetch route + nearby attractions/restaurants/hotels from Geoapify
 4. Server route: send that data to Claude API → get day-by-day plan as JSON
 5. Results page: day tabs, timeline list, map with route and markers
 6. Multi-leg route options (train/bus/drive + local vehicle hire) using the `train_services` table

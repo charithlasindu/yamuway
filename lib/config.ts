@@ -20,6 +20,9 @@ export const PLACE_SEARCH = {
   minChars: 3,
   maxChars: 100,
   debounceMs: 300,
+  /** Server-side cache of successful searches, to save requests and credits. */
+  cacheTtlMs: 60 * 60 * 1000,
+  cacheMaxEntries: 500,
 } as const;
 
 export const GEOLOCATION_OPTIONS = {
@@ -28,7 +31,8 @@ export const GEOLOCATION_OPTIONS = {
   maximumAge: 60_000,
 } as const;
 
-export const GOOGLE_TIMEOUT_MS = 8_000;
+/** Per attempt; a failed connection is retried once. */
+export const GEOAPIFY_TIMEOUT_MS = 12_000;
 
 export const DEFAULT_TRIP: TripRequest = {
   startLocation: { name: "" },

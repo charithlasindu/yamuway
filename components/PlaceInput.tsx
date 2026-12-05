@@ -128,9 +128,9 @@ export default function PlaceInput(props: Props) {
               ))}
             </ul>
             {suggestions.length > 0 && (
-              // Required by Google when suggestions are shown without a map.
+              // Attribution required by the Geoapify free plan.
               <p translate="no" className="px-4 py-1 text-right text-xs text-muted">
-                Google Maps
+                Powered by Geoapify · © OpenStreetMap contributors
               </p>
             )}
           </div>

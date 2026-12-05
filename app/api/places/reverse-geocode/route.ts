@@ -1,4 +1,4 @@
-import { PlacesError, reverseGeocode } from "@/lib/server/google";
+import { PlacesError, reverseGeocode } from "@/lib/geo";
 import { errorResponse } from "@/lib/server/placesResponse";
 import type { ReverseGeocodeResponse } from "@/lib/types";
 

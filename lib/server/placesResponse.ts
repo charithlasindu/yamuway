@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { PlacesErrorCode, PlacesErrorResponse } from "@/lib/types";
-import { PlacesError } from "./google";
+import { PlacesError } from "@/lib/geo";
 
 const STATUS: Record<PlacesErrorCode, number> = {
   bad_request: 400,

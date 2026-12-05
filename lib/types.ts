@@ -22,9 +22,9 @@ export interface LatLng {
 }
 
 export interface Place {
-  /** What the user sees. May be free text with no Google match. */
+  /** What the user sees. May be free text with no autocomplete match. */
   name: string;
-  /** Set when picked from Google; cleared when the text is edited. */
+  /** Set when picked from autocomplete; cleared when the text is edited. */
   placeId?: string;
   /** Set when taken from the device's location. */
   coords?: LatLng;
